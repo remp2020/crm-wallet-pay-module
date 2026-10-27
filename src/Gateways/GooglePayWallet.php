@@ -5,16 +5,19 @@ namespace Crm\WalletPayModule\Gateways;
 use Crm\ApplicationModule\Models\Config\ApplicationConfig;
 use Crm\PaymentsModule\Models\CannotProcessPayment;
 use Crm\PaymentsModule\Models\Gateways\GatewayAbstract;
+use Crm\PaymentsModule\Models\Gateways\PaymentInstrumentEnum;
+use Crm\PaymentsModule\Models\Gateways\PaymentInstrumentInterface;
 use Crm\PaymentsModule\Models\Gateways\ProcessResponse;
 use Crm\WalletPayModule\Models\GooglePayResult;
 use Crm\WalletPayModule\Models\GooglePayWalletInterface;
 use Crm\WalletPayModule\Repositories\WalletPayTokensRepository;
 use Nette\Application\LinkGenerator;
+use Nette\Database\Table\ActiveRow;
 use Nette\Http\Response;
 use Nette\Localization\Translator;
 use Tracy\Debugger;
 
-class GooglePayWallet extends GatewayAbstract
+class GooglePayWallet extends GatewayAbstract implements PaymentInstrumentInterface
 {
     public const GOOGLE_PAY_TOKEN = 'google_pay_token';
 
@@ -80,5 +83,10 @@ class GooglePayWallet extends GatewayAbstract
     public function getResponseData()
     {
         return isset($this->googlePayResult) ? $this->googlePayResult->meta() : [];
+    }
+
+    public function getPaymentInstrument(ActiveRow $payment): PaymentInstrumentEnum
+    {
+        return PaymentInstrumentEnum::Card;
     }
 }

@@ -5,6 +5,8 @@ namespace Crm\WalletPayModule\Gateways;
 use Crm\ApplicationModule\Models\Config\ApplicationConfig;
 use Crm\PaymentsModule\Models\CannotProcessPayment;
 use Crm\PaymentsModule\Models\Gateways\GatewayAbstract;
+use Crm\PaymentsModule\Models\Gateways\PaymentInstrumentEnum;
+use Crm\PaymentsModule\Models\Gateways\PaymentInstrumentInterface;
 use Crm\PaymentsModule\Models\Gateways\ProcessResponse;
 use Crm\PaymentsModule\Repositories\PaymentMetaRepository;
 use Crm\WalletPayModule\Models\ApplePayResult;
@@ -12,11 +14,12 @@ use Crm\WalletPayModule\Models\ApplePayWalletInterface;
 use Crm\WalletPayModule\Models\Constants;
 use Crm\WalletPayModule\Repositories\WalletPayTokensRepository;
 use Nette\Application\LinkGenerator;
+use Nette\Database\Table\ActiveRow;
 use Nette\Http\Response;
 use Nette\Localization\Translator;
 use Tracy\Debugger;
 
-class ApplePayWallet extends GatewayAbstract
+class ApplePayWallet extends GatewayAbstract implements PaymentInstrumentInterface
 {
     public const GATEWAY_CODE = 'applepay_wallet';
     public const APPLE_PAY_TOKEN = 'apple_pay_token';
@@ -83,5 +86,10 @@ class ApplePayWallet extends GatewayAbstract
     public function getResponseData()
     {
         return isset($this->applePayResult) ? $this->applePayResult->meta() : [];
+    }
+
+    public function getPaymentInstrument(ActiveRow $payment): PaymentInstrumentEnum
+    {
+        return PaymentInstrumentEnum::Card;
     }
 }
